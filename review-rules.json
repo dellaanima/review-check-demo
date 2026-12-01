@@ -1,0 +1,15 @@
+[
+  {
+    "question": "원래 있던 테스트를 고치거나 지웠다. 기대값을 바꾸거나 테스트를 없앤 이유가 맞는가?",
+    "paths": ["test/"],
+    "existingOnly": true
+  },
+  {
+    "question": "비밀번호를 저장하거나 로그인을 판정하는 코드(src/signup.js)가 바뀌었다. 저장되는 비밀번호 값이 달라지거나, 사용자가 자기 계정에 들어가지 못하게 되지 않는가?",
+    "paths": ["src/signup.js"]
+  },
+  {
+    "question": "저장된 사용자 데이터(users)를 바꾸거나 지우는 코드가 들어갔다. 코드를 되돌려도 남는 것이 없는가?",
+    "code": ["users.set(", "users.delete(", "users.clear("]
+  }
+]

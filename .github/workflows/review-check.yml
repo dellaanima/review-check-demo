@@ -1,0 +1,48 @@
+# PR이 올라오면 review-check.mjs를 돌려, 사람이 직접 읽을 곳을 PR에 댓글로 남긴다.
+# 이번 작업에서 고치기로 한 파일은 PR 설명의 "바꿀 파일:" 줄에서 읽는다.
+name: review-check
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 사람이 읽을 곳 고르기
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          SCOPE=$(printf '%s\n' "$PR_BODY" | grep -m1 '^바꿀 파일:' | sed 's/^바꿀 파일:[[:space:]]*//; s/[[:space:]]//g' || true)
+          {
+            echo "### 사람이 직접 읽을 곳"
+            echo
+            echo "규칙(review-rules.json)에 대어 본 결과입니다. AI의 판단은 쓰지 않았습니다."
+            echo
+            node scripts/review-check.mjs "$BASE_SHA" "$HEAD_SHA" "$SCOPE"
+            echo
+            if [ -z "$SCOPE" ]; then
+              echo "_PR 설명에 \"바꿀 파일:\" 줄이 없어 요청 범위 밖 파일은 확인하지 않았습니다._"
+            else
+              echo "_요청 범위: ${SCOPE}_"
+            fi
+          } > comment.md
+          cat comment.md
+      - name: PR에 댓글 남기기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr comment "$PR_NUMBER" --body-file comment.md
