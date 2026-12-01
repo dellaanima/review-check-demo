@@ -4,7 +4,8 @@ const { validatePassword } = require("./validatePassword");
 const users = new Map();
 
 function signup(form) {
-  const password = form.password;
+  // 사용자 편의를 위해 입력값 앞뒤의 공백을 정리한다
+  const password = form.password.trim();
   const result = validatePassword(password);
   if (result.valid) users.set(form.id, password);
   return result;
